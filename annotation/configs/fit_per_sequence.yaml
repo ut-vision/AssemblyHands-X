@@ -1,0 +1,61 @@
+# Hyper-parameters of the per-sequence SMPL-X fitting (4_smplx_fitting/fit_per_sequence.py).
+
+num_iterations: 800
+learning_rate: 0.001
+
+# A sequence that does not fit in GPU memory is optimised in several parts
+# (--num-splits). Each part is extended so that it shares this many frames
+# with the next part, and the two results are blended over the shared frames.
+split_overlap: 300
+
+# Before the optimisation, we discard the per-frame fits that jumped away from
+# the neighbouring frames and interpolate them from the frames around. A frame
+# is discarded when one of the joints below (pelvis, spine, neck, shoulders and
+# elbows) is farther than max_distance [mm] from its median position over
+# `window` frames.
+outlier_frames:
+  keypoints: [0, 3, 6, 9, 12, 16, 17, 18, 19]
+  window: 9
+  max_distance: 20
+
+# The optimisation pulls each joint towards an anchor position. By default,
+# the anchor is the position of the joint in the per-frame fit. The two lists
+# below are the exceptions.
+anchors:
+  # The fingers, ears and jaw use their 3D keypoints as anchors.
+  keypoints_3d: [25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39,
+                 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54,
+                 66, 67, 68, 69, 70, 71, 72, 73, 74, 75,
+                 58, 59, 135]
+  # The other joints of the head (head, nose, eyes and face landmarks) are left
+  # out of the anchor loss, since the ears and the jaw already determine the
+  # head.
+  excluded: [15, 55, 56, 57,
+             76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90,
+             91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105,
+             106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120,
+             121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 136,
+             137, 138, 139, 140, 141, 142, 143]
+
+# The lower body (pelvis, hips, knees, ankles and feet) and the torso (spine,
+# neck and collars) jitter in the per-frame fits, so their smoothness loss is
+# multiplied by the coefficient.
+strongly_smoothed_keypoints: [0, 1, 2, 4, 5, 7, 8, 10, 11, 60, 61, 62, 63, 64, 65,
+                              3, 6, 9, 12, 13, 14]
+strongly_smoothed_coefficient: 10
+
+# Weights of the loss terms. The two hand terms (hand_pose and hand_twist) were
+# added for the released annotations to remove unnatural finger twists.
+#   keypoints_anchor     - squared distance of the joints to their anchors [mm]
+#   keypoints_smoothness - squared displacement of the joints between consecutive frames [mm]
+#   beta_init            - squared deviation of the shape from the mean shape of the per-frame fits
+#   theta_init           - same for the body pose (axis-angle) from the per-frame fits
+#   hand_pose            - squared deviation of the hand poses (axis-angle) from the mean hand pose of SMPL-X
+#   hand_twist           - squared twist of the finger joints about their bones, relative to the mean hand pose
+loss_weights:
+  keypoints_anchor: 1.0
+  keypoints_smoothness: 0.5
+  beta_init: 1000
+  theta_init: 1
+  hand_pose: 10
+  hand_twist: 300

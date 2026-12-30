@@ -1,0 +1,26 @@
+# Reference material kept locally (paper PDFs, cloned reference repos)
+docs/
+
+# Data, models and outputs
+data/
+output/
+outputs/
+tmp/
+pretrained_models/
+*.mp4
+*.npz
+*.pkl
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+build/
+dist/
+
+# Misc
+.env
+.DS_Store
+.vscode/
+.idea/

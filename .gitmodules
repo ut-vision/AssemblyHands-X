@@ -1,0 +1,13 @@
+[submodule "annotation/third_party/sort"]
+	path = annotation/third_party/sort
+	url = https://github.com/abewley/sort
+	ignore = untracked
+[submodule "annotation/third_party/SMPLest-X"]
+	path = annotation/third_party/SMPLest-X
+	url = https://github.com/MotrixLab/SMPLest-X
+[submodule "annotation/third_party/sam2"]
+	path = annotation/third_party/sam2
+	url = https://github.com/facebookresearch/sam2
+[submodule "annotation/third_party/mmpose"]
+	path = annotation/third_party/mmpose
+	url = https://github.com/open-mmlab/mmpose

@@ -1,0 +1,74 @@
+# Hyper-parameters of the per-frame SMPL-X fitting (4_smplx_fitting/fit_per_frame.py).
+
+batch_size: 32  # frames optimised together
+
+# Silhouette renderer. The person masks are resized to image_size x image_size.
+renderer:
+  image_size: 224
+  sigma: 1.0e-4
+  gamma: 1.0e-4
+  background_color: [1.0, 1.0, 1.0]
+  faces_per_pixel: 1
+  bin_size: 32
+  # By default, we compute the silhouette loss on the upper body only and
+  # exclude the lower body, since it is usually hidden by the table and missing
+  # from the masks. The excluded parts are given as SMPL-X joints (hips, knees,
+  # ankles and feet).
+  excluded_joints: [1, 2, 4, 5, 7, 8, 10, 11]
+  # In the following sequences, we compute the loss on the whole body, since
+  # the lower body is visible from some views and helps the fitting.
+  full_body_sequences:
+    - nusar-2021_action_both_9034-c08b_9034_user_id_2021-02-04_161726
+    - nusar-2021_action_both_9041-c07c_9041_user_id_2021-02-05_104114
+    - nusar-2021_action_both_9053-c08b_9053_user_id_2021-02-08_140757
+    - nusar-2021_action_both_9054-c01a_9054_user_id_2021-02-08_160424
+    - nusar-2021_action_both_9062-a21_9062_user_id_2021-02-09_151231
+    - nusar-2021_action_both_9071-c14a_9071_user_id_2021-02-11_092353
+    - nusar-2021_action_both_9072-c10a_9072_user_id_2021-02-11_112415
+    - nusar-2021_action_both_9074-a29_9074_user_id_2021-02-11_154856
+    - nusar-2021_action_both_9075-c08b_9075_user_id_2021-02-12_101609
+    - nusar-2021_action_both_9081-c11b_9081_user_id_2021-02-12_161433
+
+# The phases run in order with a new Adam optimiser each; a phase starts from
+# the result of the previous one.
+#   optimize:     parameters updated in the phase
+#   keypoints:    SMPL-X joint indices used by the keypoint loss
+#   loss_weights: keypoints  - squared error to the 3D keypoints [m]
+#                 beta_init  - squared deviation of the shape from its value at the start of the phase
+#                 theta_init - same for the body pose (6D rotations)
+#                 mask       - silhouette loss against the SAM2 masks
+phases:
+  # 1. Global orientation and translation, on the shoulders, hips, elbows, wrists, ears and jaw.
+  - optimize: [global_orient, transl]
+    num_iterations: 200
+    learning_rate: 0.01
+    keypoints: [1, 2, 16, 17, 18, 19, 20, 21, 59, 58, 135]
+    loss_weights: {keypoints: 1.0, beta_init: 0.0, theta_init: 0.0, mask: 0.0}
+
+  # 2. Body pose and shape.
+  - optimize: [global_orient, transl, body_pose, betas]
+    num_iterations: 200
+    learning_rate: 0.001
+    keypoints: [1, 2, 16, 17, 18, 19, 20, 21, 59, 58, 135]
+    loss_weights: {keypoints: 1.0, beta_init: 1.0, theta_init: 0.1, mask: 0.0}
+
+  # 3. Hand poses, adding the hand joints and fingertips.
+  - optimize: [global_orient, transl, body_pose, betas, left_hand_pose, right_hand_pose]
+    num_iterations: 200
+    learning_rate: 0.001
+    keypoints: [1, 2, 16, 17, 18, 19, 20, 21, 59, 58, 135,
+                25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39,
+                40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54,
+                66, 67, 68, 69, 70, 71, 72, 73, 74, 75]
+    loss_weights: {keypoints: 1.0, beta_init: 1.0, theta_init: 0.1, mask: 0.0}
+
+  # 4. All parameters with the silhouette loss.
+  - optimize: [global_orient, transl, body_pose, betas, left_hand_pose, right_hand_pose,
+               jaw_pose, leye_pose, reye_pose]
+    num_iterations: 200
+    learning_rate: 0.001
+    keypoints: [1, 2, 16, 17, 18, 19, 20, 21, 59, 58, 135,
+                25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39,
+                40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54,
+                66, 67, 68, 69, 70, 71, 72, 73, 74, 75]
+    loss_weights: {keypoints: 1.0, beta_init: 1.0, theta_init: 0.1, mask: 0.01}

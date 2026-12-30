@@ -1,0 +1,44 @@
+# Environment of annotation/1_keypoints_2d/detect_and_estimate_pose.py.
+# MMPose itself is imported from annotation/third_party/mmpose.
+[project]
+name = "ahx-env-mmpose"
+version = "0.1.0"
+requires-python = ">=3.10,<3.11"
+dependencies = [
+    "assemblyhands-x",
+    "torch==2.1.2",
+    "torchvision==0.16.2",
+    "mmengine==0.10.7",
+    "mmcv==2.1.0",
+    "mmdet==3.3.0",
+    "numpy==1.26.3",
+    "opencv-python==4.11.0.86",
+    "scipy==1.13.1",
+    "matplotlib==3.9.4",
+    "pillow==11.0.0",
+    "json-tricks==3.17.3",
+    "munkres==1.1.4",
+    "xtcocotools==1.14.3",
+    # MMEngine imports pkg_resources, which setuptools 81 and later no longer provide.
+    "setuptools<81",
+]
+
+[tool.uv]
+package = false
+
+[tool.uv.sources]
+assemblyhands-x = { path = "../../..", editable = true }
+torch = { index = "pytorch-cu121" }
+torchvision = { index = "pytorch-cu121" }
+mmcv = { index = "mmcv" }
+
+[[tool.uv.index]]
+name = "pytorch-cu121"
+url = "https://download.pytorch.org/whl/cu121"
+explicit = true
+
+[[tool.uv.index]]
+name = "mmcv"
+url = "https://download.openmmlab.com/mmcv/dist/cu121/torch2.1.0/index.html"
+format = "flat"
+explicit = true
